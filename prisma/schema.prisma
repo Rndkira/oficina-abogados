@@ -1,0 +1,364 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// AUTENTICACIÓN Y USUARIOS
+// ─────────────────────────────────────────────
+
+enum Rol {
+  SUPER_ADMIN
+  ADMIN
+  ABOGADO
+  ASISTENTE
+}
+
+model Usuario {
+  id             String    @id @default(cuid())
+  nombre         String
+  email          String    @unique
+  password       String
+  rol            Rol       @default(ABOGADO)
+  activo         Boolean   @default(true)
+  avatar         String?
+  telefono       String?
+  creadoEn       DateTime  @default(now())
+  actualizadoEn  DateTime  @updatedAt
+
+  propiedades    Propiedad[]
+  contratos      Contrato[]
+  casos          Caso[]
+
+  @@map("usuarios")
+}
+
+// ─────────────────────────────────────────────
+// MÓDULO PROPIEDADES
+// ─────────────────────────────────────────────
+
+enum TipoPropiedad {
+  CASA
+  APARTAMENTO
+  EDIFICIO
+  LOCAL_COMERCIAL
+  OFICINA
+  TERRENO
+}
+
+enum EstadoPropiedad {
+  DISPONIBLE
+  ARRENDADA
+  EN_MANTENIMIENTO
+  INACTIVA
+}
+
+model Propietario {
+  id             String    @id @default(cuid())
+  nombre         String
+  cedula         String    @unique
+  telefono       String?
+  email          String?   @unique
+  direccion      String?
+  notas          String?
+  creadoEn       DateTime  @default(now())
+  actualizadoEn  DateTime  @updatedAt
+
+  propiedades    Propiedad[]
+  clienteLegal   ClienteLegal?
+
+  @@map("propietarios")
+}
+
+model Propiedad {
+  id              String          @id @default(cuid())
+  nombre          String
+  tipo            TipoPropiedad
+  estado          EstadoPropiedad @default(DISPONIBLE)
+  direccion       String
+  sector          String?
+  ciudad          String          @default("Santo Domingo")
+  descripcion     String?
+  metrosCuadrados Float?
+  habitaciones    Int?
+  banos           Int?
+  comisionPct     Float           @default(10)
+  creadoEn        DateTime        @default(now())
+  actualizadoEn   DateTime        @updatedAt
+
+  propietarioId   String
+  propietario     Propietario     @relation(fields: [propietarioId], references: [id])
+
+  abogadoId       String
+  abogado         Usuario         @relation(fields: [abogadoId], references: [id])
+
+  contratos       Contrato[]
+
+  @@map("propiedades")
+}
+
+model Inquilino {
+  id             String    @id @default(cuid())
+  nombre         String
+  cedula         String    @unique
+  telefono       String?
+  email          String?
+  direccion      String?
+  trabajo        String?
+  notas          String?
+  creadoEn       DateTime  @default(now())
+  actualizadoEn  DateTime  @updatedAt
+
+  contratos      Contrato[]
+  clienteLegal   ClienteLegal?
+
+  @@map("inquilinos")
+}
+
+enum EstadoContrato {
+  ACTIVO
+  VENCIDO
+  CANCELADO
+  EN_RENOVACION
+}
+
+model Contrato {
+  id               String         @id @default(cuid())
+  numero           String         @unique
+  estado           EstadoContrato @default(ACTIVO)
+  fechaInicio      DateTime
+  fechaFin         DateTime
+  montoArriendo    Float
+  comisionPct      Float
+  deposito         Float?
+  clausulas        String?
+  creadoEn         DateTime       @default(now())
+  actualizadoEn    DateTime       @updatedAt
+
+  propiedadId      String
+  propiedad        Propiedad      @relation(fields: [propiedadId], references: [id])
+
+  inquilinoId      String
+  inquilino        Inquilino      @relation(fields: [inquilinoId], references: [id])
+
+  abogadoId        String
+  abogado          Usuario        @relation(fields: [abogadoId], references: [id])
+
+  pagos            Pago[]
+
+  @@map("contratos")
+}
+
+enum EstadoPago {
+  PENDIENTE
+  PAGADO
+  ATRASADO
+  PARCIAL
+}
+
+model Pago {
+  id               String     @id @default(cuid())
+  mes              Int
+  anio             Int
+  montoBruto       Float
+  comisionOficina  Float
+  montoNeto        Float
+  fechaVencimiento DateTime
+  fechaPago        DateTime?
+  estado           EstadoPago @default(PENDIENTE)
+  notas            String?
+  recibo           String?
+  creadoEn         DateTime   @default(now())
+  actualizadoEn    DateTime   @updatedAt
+
+  contratoId       String
+  contrato         Contrato   @relation(fields: [contratoId], references: [id])
+
+  @@map("pagos")
+}
+
+// ─────────────────────────────────────────────
+// MÓDULO LEGAL
+// ─────────────────────────────────────────────
+
+enum TipoCaso {
+  DIVORCIO
+  CIVIL
+  FAMILIAR
+  INMOBILIARIO
+  LABORAL
+  PENAL
+  ADMINISTRATIVO_TRIBUTARIO
+  CORPORATIVO
+  NOTIFICACION
+  OTRO
+}
+
+enum EstadoCaso {
+  ABIERTO
+  EN_PROCESO
+  EN_ESPERA
+  CERRADO
+  GANADO
+  PERDIDO
+  DESISTIDO
+}
+
+enum TipoClienteLegal {
+  PERSONA_FISICA
+  PERSONA_JURIDICA
+}
+
+model ClienteLegal {
+  id               String           @id @default(cuid())
+  nombre           String
+  cedula           String?          @unique
+  rnc              String?          @unique
+  telefono         String?
+  email            String?
+  direccion        String?
+  tipo             TipoClienteLegal @default(PERSONA_FISICA)
+  notas            String?
+  creadoEn         DateTime         @default(now())
+  actualizadoEn    DateTime         @updatedAt
+
+  propietarioId    String?          @unique
+  propietario      Propietario?     @relation(fields: [propietarioId], references: [id])
+
+  inquilinoId      String?          @unique
+  inquilino        Inquilino?       @relation(fields: [inquilinoId], references: [id])
+
+  casos            Caso[]
+  honorarios       Honorario[]
+
+  @@map("clientes_legales")
+}
+
+model Caso {
+  id               String       @id @default(cuid())
+  numero           String       @unique
+  titulo           String
+  tipo             TipoCaso
+  estado           EstadoCaso   @default(ABIERTO)
+  descripcion      String?
+  tribunal         String?
+  expediente       String?
+  fechaApertura    DateTime     @default(now())
+  fechaCierre      DateTime?
+  notas            String?
+  creadoEn         DateTime     @default(now())
+  actualizadoEn    DateTime     @updatedAt
+
+  abogadoId        String
+  abogado          Usuario      @relation(fields: [abogadoId], references: [id])
+
+  clienteId        String
+  cliente          ClienteLegal @relation(fields: [clienteId], references: [id])
+
+  documentos       Documento[]
+  audiencias       Audiencia[]
+  notificaciones   NotificacionLegal[]
+  honorarios       Honorario[]
+
+  @@map("casos")
+}
+
+model Documento {
+  id               String   @id @default(cuid())
+  nombre           String
+  descripcion      String?
+  tipo             String?
+  url              String?
+  creadoEn         DateTime @default(now())
+
+  casoId           String
+  caso             Caso     @relation(fields: [casoId], references: [id])
+
+  @@map("documentos")
+}
+
+enum EstadoAudiencia {
+  PROGRAMADA
+  REALIZADA
+  SUSPENDIDA
+  CANCELADA
+}
+
+model Audiencia {
+  id               String          @id @default(cuid())
+  titulo           String
+  fecha            DateTime
+  lugar            String?
+  estado           EstadoAudiencia @default(PROGRAMADA)
+  notas            String?
+  resultado        String?
+  creadoEn         DateTime        @default(now())
+  actualizadoEn    DateTime        @updatedAt
+
+  casoId           String
+  caso             Caso            @relation(fields: [casoId], references: [id])
+
+  @@map("audiencias")
+}
+
+enum TipoNotificacion {
+  CITACION
+  EMPLAZAMIENTO
+  NOTIFICACION_JUDICIAL
+  AVISO_DESALOJO
+  COMUNICADO
+  OTRO
+}
+
+enum EstadoNotificacion {
+  PENDIENTE
+  ENVIADA
+  ENTREGADA
+  FALLIDA
+}
+
+model NotificacionLegal {
+  id               String             @id @default(cuid())
+  tipo             TipoNotificacion
+  estado           EstadoNotificacion @default(PENDIENTE)
+  destinatario     String
+  contenido        String
+  fechaEnvio       DateTime?
+  fechaEntrega     DateTime?
+  notas            String?
+  creadoEn         DateTime           @default(now())
+
+  casoId           String
+  caso             Caso               @relation(fields: [casoId], references: [id])
+
+  @@map("notificaciones_legales")
+}
+
+enum EstadoHonorario {
+  PENDIENTE
+  PAGADO
+  PARCIAL
+}
+
+model Honorario {
+  id               String          @id @default(cuid())
+  descripcion      String
+  monto            Float
+  estado           EstadoHonorario @default(PENDIENTE)
+  fechaEmision     DateTime        @default(now())
+  fechaPago        DateTime?
+  notas            String?
+  creadoEn         DateTime        @default(now())
+
+  casoId           String?
+  caso             Caso?           @relation(fields: [casoId], references: [id])
+
+  clienteId        String
+  cliente          ClienteLegal    @relation(fields: [clienteId], references: [id])
+
+  @@map("honorarios")
+}
