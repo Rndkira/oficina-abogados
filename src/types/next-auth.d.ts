@@ -1,0 +1,29 @@
+import { Rol } from "@prisma/client";
+import "next-auth";
+import "next-auth/jwt";
+
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      email: string;
+      nombre: string;
+      rol: Rol;
+    };
+  }
+
+  interface User {
+    id: string;
+    email: string;
+    nombre: string;
+    rol: Rol;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id: string;
+    nombre: string;
+    rol: Rol;
+  }
+}

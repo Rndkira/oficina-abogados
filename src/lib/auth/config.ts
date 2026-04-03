@@ -13,18 +13,16 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.rol = (user as any).rol;
-        token.nombre = (user as any).nombre;
+        token.id = user.id!;
+        token.rol = user.rol;
+        token.nombre = user.nombre;
       }
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id as string;
-        (session.user as any).rol = token.rol;
-        (session.user as any).nombre = token.nombre;
-      }
+      session.user.id = token.id;
+      session.user.rol = token.rol;
+      session.user.nombre = token.nombre;
       return session;
     },
     authorized({ auth, request: { nextUrl } }) {

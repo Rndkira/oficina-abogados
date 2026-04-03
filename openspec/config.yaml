@@ -1,0 +1,51 @@
+schema: spec-driven
+
+context: |
+  Project: oficina-abogados
+  Stack: Next.js 16 (App Router), TypeScript, PostgreSQL, Prisma ORM, NextAuth v5, Tailwind CSS v4, shadcn/ui (Radix), Recharts
+  Architecture: Full-stack monorepo, src/ layout, Server Actions + API Routes
+  Auth: NextAuth v5 (JWT strategy, roles: SUPER_ADMIN, ADMIN, ABOGADO, ASISTENTE)
+  Domain: Law firm managing properties (propietarios, inquilinos, contratos, pagos) + legal cases (divorcios, civil, familiar, inmobiliario, laboral, penal, admin/tributario, corporativo)
+  Country: República Dominicana
+  Conventions: AGENTS.md enforces Next.js 16 breaking-change awareness
+
+strict_tdd: false
+
+testing:
+  strict_tdd: false
+  reason: No test runner detected in devDependencies
+  test_runner: NOT FOUND
+  unit: NOT AVAILABLE
+  integration: NOT AVAILABLE
+  e2e: NOT AVAILABLE
+  coverage: NOT AVAILABLE
+  linter: eslint (npm run lint)
+  type_checker: tsc --noEmit
+  formatter: NOT CONFIGURED
+
+rules:
+  proposal:
+    - Include rollback plan for risky schema changes
+    - Identify affected modules (propiedades, legal, auth, reportes)
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Reference RD law context where applicable (arrendamiento, contratos)
+  design:
+    - Include sequence diagrams for complex flows (pagos, contratos)
+    - Document Prisma schema decisions with rationale
+    - Respect Next.js 16 breaking changes (see AGENTS.md)
+  tasks:
+    - Group by phase: schema, server actions, UI, auth guards
+    - Use hierarchical numbering (1.1, 1.2, etc.)
+    - Keep tasks completable in one session
+  apply:
+    - Always read node_modules/next/dist/docs/ before writing Next.js code
+    - Follow existing Prisma schema conventions (Spanish field names)
+    - Use shadcn/ui patterns with Radix primitives
+  verify:
+    - Type-check with tsc --noEmit
+    - Lint with eslint
+    - Manually verify Prisma schema integrity
+  archive:
+    - Warn before merging destructive schema deltas (migrations)
