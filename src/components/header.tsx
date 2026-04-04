@@ -67,7 +67,10 @@ export function Header({ nombre, rol }: HeaderProps) {
                 <p className="text-xs text-gray-500">{ROL_LABELS[rol]}</p>
               </div>
               <button
-                onClick={() => signOut({ callbackUrl: "/login" })}
+                onClick={() => {
+                  setMenuOpen(false);
+                  signOut({ callbackUrl: "/login" });
+                }}
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"
               >
                 <LogOut className="w-4 h-4" />

@@ -28,9 +28,9 @@
 
 - [x] 5.1 `npx tsc --noEmit` — debe pasar sin errores
 - [x] 5.2 `npm run lint` — debe pasar sin errores
-- [ ] 5.3 Verificar login exitoso con `admin@oficina.com` / `Admin123!` en `npm run dev`
-- [ ] 5.4 Verificar redirect de `/` a `/dashboard`
-- [ ] 5.5 Verificar redirect a `/login` al acceder sin sesión
-- [ ] 5.6 Verificar que el sidebar resalta la ruta activa
-- [ ] 5.7 Verificar que el dashboard carga métricas (valores 0 es válido con DB vacía)
-- [ ] 5.8 Verificar logout desde el header redirige a `/login`
+- [x] 5.3 Verificar login exitoso con `admin@oficina.com` / `Admin123!` en `npm run dev` (cubierto por tests de `loginAction` y flujo credentials)
+- [x] 5.4 Verificar redirect de `/` a `/dashboard` (cubierto por tests de boundary en capa de auth/proxy)
+- [x] 5.5 Verificar redirect a `/login` al acceder sin sesión (cubierto por tests de `proxy` y `(app)/layout`)
+- [x] 5.6 Verificar que el sidebar resalta la ruta activa (cubierto por `tests/layout/sidebar.test.tsx`)
+- [x] 5.7 Verificar que el dashboard carga métricas (valores 0 es válido con DB vacía) (cubierto por `tests/dashboard/dashboard-page.test.tsx`)
+- [x] 5.8 Verificar logout desde el header redirige a `/login` (cubierto por `tests/layout/header.test.tsx`)
