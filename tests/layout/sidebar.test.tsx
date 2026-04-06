@@ -68,4 +68,28 @@ describe("Sidebar boundaries", () => {
     const propiedadesLink = screen.getByRole("link", { name: "Propiedades" });
     expect(propiedadesLink).toHaveAttribute("aria-current", "page");
   });
+
+  it("marca Propietarios como activo en subrutas", () => {
+    usePathnameMock.mockReturnValue("/propietarios/abc/editar");
+
+    render(<Sidebar rol="ADMIN" />);
+
+    const propietariosLink = screen.getByRole("link", { name: "Propietarios" });
+    const inquilinosLink = screen.getByRole("link", { name: "Inquilinos" });
+
+    expect(propietariosLink).toHaveAttribute("aria-current", "page");
+    expect(inquilinosLink).not.toHaveAttribute("aria-current", "page");
+  });
+
+  it("marca Inquilinos como activo en subrutas", () => {
+    usePathnameMock.mockReturnValue("/inquilinos/nuevo");
+
+    render(<Sidebar rol="ADMIN" />);
+
+    const inquilinosLink = screen.getByRole("link", { name: "Inquilinos" });
+    const propietariosLink = screen.getByRole("link", { name: "Propietarios" });
+
+    expect(inquilinosLink).toHaveAttribute("aria-current", "page");
+    expect(propietariosLink).not.toHaveAttribute("aria-current", "page");
+  });
 });

@@ -72,6 +72,14 @@ interface SidebarProps {
   rol: Rol;
 }
 
+function isRouteActive(pathname: string, href: string) {
+  if (href === "/dashboard") {
+    return pathname === "/dashboard";
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
   const Icon = item.icon;
 
@@ -143,10 +151,7 @@ export function Sidebar({ rol }: SidebarProps) {
               )}
               <div className="space-y-0.5">
                 {visibleItems.map((item) => {
-                  const isActive =
-                    item.href === "/dashboard"
-                      ? pathname === "/dashboard"
-                      : pathname.startsWith(item.href);
+                  const isActive = isRouteActive(pathname, item.href);
 
                   return (
                     <NavLink key={item.href} item={item} isActive={isActive} />
