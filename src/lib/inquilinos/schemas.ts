@@ -18,10 +18,7 @@ function normalizeOptionalEmail(value: unknown): string | null {
   return normalized ? normalized.toLowerCase() : null;
 }
 
-const optionalCedulaSchema = z.preprocess(
-  normalizeOptional,
-  z.union([z.string().min(7, "Ingresa una cédula válida"), z.null()])
-);
+const requiredCedulaSchema = z.preprocess(trimRequired, z.string().min(7, "Ingresa una cédula válida"));
 
 const optionalEmailSchema = z.preprocess(
   normalizeOptionalEmail,
@@ -32,7 +29,7 @@ const optionalTextSchema = z.preprocess(normalizeOptional, z.union([z.string(), 
 
 const inquilinoBaseSchema = z.object({
   nombre: z.preprocess(trimRequired, z.string().min(1, "El nombre es requerido")),
-  cedula: optionalCedulaSchema,
+  cedula: requiredCedulaSchema,
   telefono: optionalTextSchema,
   email: optionalEmailSchema,
   direccion: optionalTextSchema,

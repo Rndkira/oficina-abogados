@@ -39,11 +39,15 @@ El sistema MUST denegar operaciones no autorizadas con respuesta de acceso prohi
 
 ### Requirement: Unicidad Opcional de Cédula y Email en Propietarios
 
-El sistema MUST validar que `cedula` sea única cuando el valor sea provisto.
+El sistema MUST validar que `cedula` sea única y obligatoria.
 El sistema MUST validar que `email` sea único cuando el valor sea provisto.
-El sistema SHOULD permitir múltiples propietarios sin `cedula` y/o sin `email` cuando esos campos sean opcionales y se omitan.
 
-#### Scenario: Crear propietario con cédula duplicada
+#### Scenario: Crear propietario sin cédula
+
+- GIVEN un usuario autenticado con rol autorizado
+- WHEN crea un propietario omitiendo `cedula`
+- THEN el sistema rechaza la operación
+- AND retorna un error de validación indicando que la cédula es requerida
 
 - GIVEN existe un propietario con `cedula = "001-1234567-8"`
 - WHEN un usuario crea otro propietario con la misma cédula
@@ -57,12 +61,7 @@ El sistema SHOULD permitir múltiples propietarios sin `cedula` y/o sin `email` 
 - THEN el sistema rechaza la operación por violación de unicidad
 - AND retorna un error de validación para `email`
 
-#### Scenario: Crear propietario sin cédula ni email
-
-- GIVEN un usuario autenticado con rol autorizado
-- WHEN crea un propietario omitiendo `cedula` y `email`
-- THEN el sistema acepta la operación
-- AND crea el propietario si el resto de campos requeridos es válido
+#### Scenario: Crear propietario con cédula duplicada
 
 ---
 
@@ -111,24 +110,23 @@ El sistema MUST denegar operaciones no autorizadas con respuesta de acceso prohi
 
 ---
 
-### Requirement: Unicidad Opcional de Cédula en Inquilinos
+### Requirement: Unicidad y Obligatoriedad de Cédula en Inquilinos
 
-El sistema MUST validar que `cedula` sea única cuando el valor sea provisto.
-El sistema SHOULD permitir múltiples inquilinos sin `cedula` cuando el campo sea opcional y se omita.
+El sistema MUST validar que `cedula` sea única y obligatoria.
 
-#### Scenario: Crear inquilino con cédula duplicada
+#### Scenario: Crear inquilino sin cédula
+
+- GIVEN un usuario autenticado con rol autorizado
+- WHEN crea un inquilino omitiendo `cedula`
+- THEN el sistema rechaza la operación
+- AND retorna un error de validación indicando que la cédula es requerida
 
 - GIVEN existe un inquilino con `cedula = "402-1234567-1"`
 - WHEN un usuario crea otro inquilino con la misma cédula
 - THEN el sistema rechaza la operación por violación de unicidad
 - AND retorna un error de validación para `cedula`
 
-#### Scenario: Crear inquilino sin cédula
-
-- GIVEN un usuario autenticado con rol autorizado
-- WHEN crea un inquilino omitiendo `cedula`
-- THEN el sistema acepta la operación
-- AND crea el inquilino si el resto de campos requeridos es válido
+#### Scenario: Crear inquilino con cédula duplicada
 
 ---
 

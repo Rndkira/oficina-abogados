@@ -7,7 +7,7 @@ describe("propietarios schemas", () => {
   it("valida payload válido y normaliza opcionales vacíos", () => {
     const parsed = propietarioCreateSchema.parse({
       nombre: "  Juan Pérez ",
-      cedula: "",
+      cedula: " 001-1234567-8 ",
       email: "",
       telefono: " 809-555-0001 ",
       direccion: "  Gazcue ",
@@ -16,12 +16,27 @@ describe("propietarios schemas", () => {
 
     expect(parsed).toEqual({
       nombre: "Juan Pérez",
-      cedula: null,
+      cedula: "001-1234567-8",
       email: null,
       telefono: "809-555-0001",
       direccion: "Gazcue",
       notas: "Cliente preferente",
     });
+  });
+
+  it("rechaza cuando se omite cédula", () => {
+    const result = propietarioCreateSchema.safeParse({
+      nombre: "Juan Pérez",
+      email: "propietario@demo.com",
+    });
+
+    expect(result.success).toBe(false);
+    if (result.success) {
+      return;
+    }
+
+    const flattened = result.error.flatten().fieldErrors;
+    expect(flattened.cedula?.[0]).toContain("válida");
   });
 
   it("rechaza formatos inválidos y nombre vacío", () => {
@@ -43,10 +58,15 @@ describe("propietarios schemas", () => {
   });
 
   it("normaliza email a minúsculas en create y update", () => {
-    const createParsed = propietarioCreateSchema.parse({ nombre: "Ana", email: " ANA@MAIL.COM " });
+    const createParsed = propietarioCreateSchema.parse({
+      nombre: "Ana",
+      cedula: "001-0000001-1",
+      email: " ANA@MAIL.COM ",
+    });
     const updateParsed = propietarioUpdateSchema.parse({
       id: "prop-1",
       nombre: "Ana",
+      cedula: "001-0000001-1",
       email: " ANA@MAIL.COM ",
     });
 

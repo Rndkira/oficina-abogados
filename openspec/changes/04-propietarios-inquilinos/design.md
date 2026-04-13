@@ -35,7 +35,7 @@ Archivo: `src/lib/propietarios/actions.ts`
 Responsabilidades:
 - Validar payload con Zod.
 - Verificar permisos por rol (create/update para `SUPER_ADMIN|ADMIN|ABOGADO|ASISTENTE`; delete solo `SUPER_ADMIN|ADMIN`).
-- Normalizar datos opcionales (`cedula`, `email`) previo a validación de unicidad.
+- Normalizar datos opcionales (`email`) previo a validación de unicidad. Validar que la `cedula` sea obligatoria.
 - Revalidar rutas relevantes (`/propietarios`, `/propietarios/[id]`) y redirigir cuando corresponda.
 - Traducir errores de Prisma/negocio a mensajes de dominio entendibles.
 
@@ -83,8 +83,8 @@ Mismas responsabilidades de contrato que propietarios, ajustando reglas de negoc
 
 ## Data & Validation Decisions
 
-1. `cedula` y `email` (donde aplique) se tratarán como opcionales normalizados (`trim`, empty → `null`) para evitar falsos duplicados.
-2. Unicidad opcional se valida en dos capas:
+1. La `cedula` es obligatoria. El `email` (donde aplique) se tratará como opcional normalizado (`trim`, empty → `null`) para evitar falsos duplicados.
+2. Unicidad se valida en dos capas:
    - capa de dominio (query previa con mensajes de negocio),
    - capa DB (manejo de `PrismaClientKnownRequestError` por robustez).
 3. Restricciones de borrado:
