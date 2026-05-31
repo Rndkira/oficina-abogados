@@ -5,6 +5,8 @@ import { PropiedadForm } from "@/app/(app)/propiedades/propiedad-form";
 import { auth } from "@/lib/auth";
 import { getPropiedadFormCatalogs } from "@/lib/propiedades/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function NuevaPropiedadPage() {
   const session = await auth();
   if (!session?.user) {

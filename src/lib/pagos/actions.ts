@@ -120,8 +120,9 @@ export async function createPago(_prevState: PagoActionState, formData: FormData
 
     revalidatePath("/pagos");
     revalidatePath(`/contratos/${parsed.data.contratoId}`);
-    redirect("/pagos");
   } catch (error) {
     return mapPrismaCreateError(error);
   }
+
+  redirect("/pagos");
 }

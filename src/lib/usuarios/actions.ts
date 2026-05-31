@@ -91,10 +91,11 @@ export async function createUsuario(_prevState: UsuarioActionState, formData: Fo
     });
 
     revalidatePath("/usuarios");
-    redirect("/usuarios");
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect("/usuarios");
 }
 
 export async function updateUsuario(
@@ -148,10 +149,11 @@ export async function updateUsuario(
 
     revalidatePath("/usuarios");
     revalidatePath(`/usuarios/${usuarioId}/editar`);
-    redirect("/usuarios");
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect("/usuarios");
 }
 
 export async function setUsuarioActivo(usuarioId: string, activo: boolean): Promise<void> {

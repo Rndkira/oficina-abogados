@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { forbidden, redirect } from "next/navigation";
 import { crearCliente } from "@/app/(app)/clientes/actions";
 import { ClienteForm } from "@/components/clientes/ClienteForm";

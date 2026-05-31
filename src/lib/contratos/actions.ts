@@ -175,8 +175,9 @@ export async function createContrato(
     return referencesError;
   }
 
+  let createdId: string;
   try {
-    const createdId = await prisma.$transaction(async (tx) => {
+    createdId = await prisma.$transaction(async (tx) => {
       const created = await tx.contrato.create({
         data: {
           numero: contractData.numero,
@@ -201,10 +202,11 @@ export async function createContrato(
 
     revalidatePath("/contratos");
     revalidatePath(`/propiedades/${contractData.propiedadId}`);
-    redirect(`/contratos/${createdId}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/contratos/${createdId}`);
 }
 
 export async function updateContrato(
@@ -283,8 +285,9 @@ export async function updateContrato(
     if (existing.propiedad.id !== contractData.propiedadId) {
       revalidatePath(`/propiedades/${contractData.propiedadId}`);
     }
-    redirect(`/contratos/${contratoId}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/contratos/${contratoId}`);
 }

@@ -7,6 +7,8 @@ import { createPago } from "@/lib/pagos/actions";
 import { canCreatePago } from "@/lib/pagos/permissions";
 import { getPagoFormCatalogs } from "@/lib/pagos/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function NuevoPagoPage() {
   const session = await auth();
   if (!session?.user) {

@@ -1,8 +1,11 @@
 "use client";
 
 import { TipoClienteLegal } from "@prisma/client";
-import { useActionState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { ActionResult } from "@/app/(app)/clientes/actions";
+import { clienteCreateSchema, type ClienteCreateInput } from "@/lib/clientes/schemas";
 
 type CatalogItem = {
   id: string;
@@ -35,7 +38,7 @@ type ClienteFormProps = {
 
 function FieldError({ value }: { value?: string }) {
   if (!value) return null;
-  return <p className="mt-1 text-xs text-red-600">{value}</p>;
+  return <p className="mt-1 text-xs text-red-600 dark:text-red-400">{value}</p>;
 }
 
 export function ClienteForm({
@@ -48,179 +51,225 @@ export function ClienteForm({
   inquilinos,
   defaults,
 }: ClienteFormProps) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ClienteCreateInput>({
+    resolver: zodResolver(clienteCreateSchema),
+    defaultValues: {
+      nombre: defaults?.nombre ?? "",
+      tipo: defaults?.tipo ?? TipoClienteLegal.PERSONA_FISICA,
+      cedula: defaults?.cedula ?? "",
+      rnc: defaults?.rnc ?? "",
+      telefono: defaults?.telefono ?? "",
+      email: defaults?.email ?? "",
+      direccion: defaults?.direccion ?? "",
+      notas: defaults?.notas ?? "",
+      propietarioId: defaults?.propietarioId ?? "",
+      inquilinoId: defaults?.inquilinoId ?? "",
+    },
+    mode: "onTouched",
+  });
+
+  const onSubmit = async (data: ClienteCreateInput) => {
+    setGlobalError(null);
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+
+    try {
+      const result = await action(undefined, formData);
+      if (result) {
+        if (result.error) {
+          setGlobalError(result.error);
+        }
+        if (result.fieldErrors) {
+          Object.entries(result.fieldErrors).forEach(([field, msg]) => {
+            setError(field as keyof ClienteCreateInput, {
+              type: "server",
+              message: msg,
+            });
+          });
+        }
+      }
+    } catch (err: any) {
+      if (err.message === "NEXT_REDIRECT") {
+        throw err;
+      }
+      setGlobalError("Ocurrió un error inesperado al guardar.");
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-gray-500">{description}</p> : null}
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">{description}</p> : null}
       </div>
 
-      <form action={formAction} className="space-y-5 rounded-xl border border-gray-200 bg-white p-5">
-        {state?.error ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+        {globalError ? (
+          <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 px-3 py-2 text-sm text-red-700 dark:text-red-400">{globalError}</div>
         ) : null}
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="nombre" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="nombre" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Nombre
             </label>
             <input
               id="nombre"
-              name="nombre"
-              required
-              defaultValue={defaults?.nombre ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("nombre")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <FieldError value={state?.fieldErrors?.nombre} />
+            <FieldError value={errors.nombre?.message} />
           </div>
 
           <div>
-            <label htmlFor="tipo" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="tipo" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Tipo de cliente
             </label>
             <select
               id="tipo"
-              name="tipo"
-              required
-              defaultValue={defaults?.tipo ?? "PERSONA_FISICA"}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("tipo")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {Object.values(TipoClienteLegal).map((tipo) => (
-                <option key={tipo} value={tipo}>
-                  {tipo}
+                <option key={tipo} value={tipo} className="dark:bg-zinc-900">
+                  {tipo === "PERSONA_FISICA" ? "Persona Física" : "Persona Jurídica"}
                 </option>
               ))}
             </select>
-            <FieldError value={state?.fieldErrors?.tipo} />
+            <FieldError value={errors.tipo?.message} />
           </div>
 
           <div>
-            <label htmlFor="cedula" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="cedula" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Cédula
             </label>
             <input
               id="cedula"
-              name="cedula"
-              defaultValue={defaults?.cedula ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("cedula")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <FieldError value={state?.fieldErrors?.cedula} />
+            <FieldError value={errors.cedula?.message} />
           </div>
 
           <div>
-            <label htmlFor="rnc" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="rnc" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               RNC
             </label>
             <input
               id="rnc"
-              name="rnc"
-              defaultValue={defaults?.rnc ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("rnc")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <FieldError value={state?.fieldErrors?.rnc} />
+            <FieldError value={errors.rnc?.message} />
           </div>
 
           <div>
-            <label htmlFor="telefono" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="telefono" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Teléfono
             </label>
             <input
               id="telefono"
-              name="telefono"
-              defaultValue={defaults?.telefono ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("telefono")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <FieldError value={errors.telefono?.message} />
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Email
             </label>
             <input
               id="email"
               type="email"
-              name="email"
-              defaultValue={defaults?.email ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("email")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <FieldError value={errors.email?.message} />
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="direccion" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="direccion" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Dirección
             </label>
             <input
               id="direccion"
-              name="direccion"
-              defaultValue={defaults?.direccion ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("direccion")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <FieldError value={errors.direccion?.message} />
           </div>
 
           <div>
-            <label htmlFor="propietarioId" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="propietarioId" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Vincular propietario
             </label>
             <select
               id="propietarioId"
-              name="propietarioId"
-              defaultValue={defaults?.propietarioId ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("propietarioId")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Sin vincular</option>
+              <option value="" className="dark:bg-zinc-900">Sin vincular</option>
               {propietarios.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item.id} value={item.id} className="dark:bg-zinc-900">
                   {item.nombre}
                 </option>
               ))}
             </select>
-            <FieldError value={state?.fieldErrors?.propietarioId} />
+            <FieldError value={errors.propietarioId?.message} />
           </div>
 
           <div>
-            <label htmlFor="inquilinoId" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="inquilinoId" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Vincular inquilino
             </label>
             <select
               id="inquilinoId"
-              name="inquilinoId"
-              defaultValue={defaults?.inquilinoId ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("inquilinoId")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Sin vincular</option>
+              <option value="" className="dark:bg-zinc-900">Sin vincular</option>
               {inquilinos.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item.id} value={item.id} className="dark:bg-zinc-900">
                   {item.nombre}
                 </option>
               ))}
             </select>
-            <FieldError value={state?.fieldErrors?.inquilinoId} />
+            <FieldError value={errors.inquilinoId?.message} />
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="notas" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="notas" className="mb-1 block text-sm font-medium text-gray-700 dark:text-zinc-300">
               Notas
             </label>
             <textarea
               id="notas"
-              name="notas"
               rows={3}
-              defaultValue={defaults?.notas ?? ""}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              {...register("notas")}
+              className="w-full rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm dark:bg-zinc-850 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <FieldError value={errors.notas?.message} />
           </div>
         </div>
 
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={pending}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:bg-blue-400"
+            disabled={isSubmitting}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:bg-blue-400 dark:bg-blue-600 dark:hover:bg-blue-700"
           >
-            {pending ? (mode === "create" ? "Creando..." : "Guardando...") : submitLabel}
+            {isSubmitting ? (mode === "create" ? "Creando..." : "Guardando...") : submitLabel}
           </button>
         </div>
       </form>

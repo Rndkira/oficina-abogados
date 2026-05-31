@@ -6,6 +6,8 @@ import { updateContrato } from "@/lib/contratos/actions";
 import { canUpdateContrato } from "@/lib/contratos/permissions";
 import { getContratoByIdForUser, getContratoFormCatalogs } from "@/lib/contratos/queries";
 
+export const dynamic = "force-dynamic";
+
 function toInputDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

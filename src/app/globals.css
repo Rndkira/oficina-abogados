@@ -29,6 +29,29 @@
   background-color: #18181b !important; /* Zinc 900 */
 }
 
+.dark .bg-gray-50 {
+  background-color: #18181b !important; /* Zinc 900 */
+}
+
+.dark .bg-gray-100 {
+  background-color: #27272a !important; /* Zinc 800 */
+}
+
+.dark .divide-gray-100,
+.dark .divide-gray-200 {
+  border-color: #27272a !important; /* Zinc 800 */
+  --tw-divide-opacity: 1 !important;
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.dark .text-emerald-700 {
+  color: #34d399 !important; /* Emerald 400 */
+}
+
+.dark .border-gray-100,
 .dark .border-gray-200,
 .dark .border-gray-300 {
   border-color: #27272a !important; /* Zinc 800 */
@@ -73,6 +96,14 @@
 .dark input::placeholder,
 .dark textarea::placeholder {
   color: #52525b !important; /* Zinc 600 */
+}
+
+.dark .hover\:bg-gray-100:hover {
+  background-color: #27272a !important;
+}
+
+.dark .hover\:bg-gray-50:hover {
+  background-color: #18181b !important;
 }
 
 

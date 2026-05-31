@@ -7,6 +7,8 @@ import { createCaso } from "@/lib/casos/actions";
 import { canCreateCaso } from "@/lib/casos/permissions";
 import { getCasoFormCatalogs } from "@/lib/casos/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function NuevoCasoPage() {
   const session = await auth();
   if (!session?.user) {

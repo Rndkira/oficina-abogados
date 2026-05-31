@@ -7,6 +7,8 @@ import { createContrato } from "@/lib/contratos/actions";
 import { canCreateContrato } from "@/lib/contratos/permissions";
 import { getContratoFormCatalogs } from "@/lib/contratos/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function NuevoContratoPage() {
   const session = await auth();
   if (!session?.user) {

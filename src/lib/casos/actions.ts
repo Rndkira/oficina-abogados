@@ -124,6 +124,7 @@ export async function createCaso(_prevState: CasoActionState, formData: FormData
     return referencesError;
   }
 
+  let createdId: string;
   try {
     const created = await prisma.caso.create({
       data: {
@@ -142,13 +143,15 @@ export async function createCaso(_prevState: CasoActionState, formData: FormData
       },
       select: { id: true },
     });
+    createdId = created.id;
 
     revalidatePath("/casos");
     revalidatePath(`/clientes/${casoData.clienteId}`);
-    redirect(`/casos/${created.id}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/casos/${createdId}`);
 }
 
 export async function updateCaso(
@@ -218,8 +221,9 @@ export async function updateCaso(
     revalidatePath("/casos");
     revalidatePath(`/casos/${casoId}`);
     revalidatePath(`/clientes/${casoData.clienteId}`);
-    redirect(`/casos/${casoId}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/casos/${casoId}`);
 }

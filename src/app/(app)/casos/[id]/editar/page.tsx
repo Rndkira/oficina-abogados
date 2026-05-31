@@ -6,6 +6,8 @@ import { updateCaso } from "@/lib/casos/actions";
 import { canUpdateCaso } from "@/lib/casos/permissions";
 import { getCasoByIdForUser, getCasoFormCatalogs } from "@/lib/casos/queries";
 
+export const dynamic = "force-dynamic";
+
 function toInputDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

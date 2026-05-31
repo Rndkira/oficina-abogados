@@ -3,12 +3,14 @@
 import { TipoClienteLegal } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { auth } from "@/lib/auth";
 import {
   canCreateCliente,
   canDeleteCliente,
   canEditCliente,
 } from "@/lib/clientes/permissions";
+import { clienteCreateSchema, clienteUpdateSchema } from "@/lib/clientes/schemas";
 import { prisma } from "@/lib/prisma";
 
 export type ActionResult =
@@ -21,58 +23,43 @@ export type ActionResult =
 type ParsedPayload = {
   nombre: string;
   tipo: TipoClienteLegal;
-  cedula?: string;
-  rnc?: string;
-  telefono?: string;
-  email?: string;
-  direccion?: string;
-  notas?: string;
-  propietarioId?: string;
-  inquilinoId?: string;
+  cedula?: string | null;
+  rnc?: string | null;
+  telefono?: string | null;
+  email?: string | null;
+  direccion?: string | null;
+  notas?: string | null;
+  propietarioId?: string | null;
+  inquilinoId?: string | null;
 };
 
-const TIPOS = new Set(Object.values(TipoClienteLegal));
-
-function readOptionalString(formData: FormData, key: string): string | undefined {
-  const value = String(formData.get(key) ?? "").trim();
-  return value || undefined;
+function readPayload(formData: FormData) {
+  return {
+    nombre: formData.get("nombre"),
+    tipo: formData.get("tipo"),
+    cedula: formData.get("cedula"),
+    rnc: formData.get("rnc"),
+    telefono: formData.get("telefono"),
+    email: formData.get("email"),
+    direccion: formData.get("direccion"),
+    notas: formData.get("notas"),
+    propietarioId: formData.get("propietarioId"),
+    inquilinoId: formData.get("inquilinoId"),
+  };
 }
 
-function parseAndValidate(formData: FormData): {
-  data?: ParsedPayload;
-  errors?: Record<string, string>;
-} {
-  const nombre = String(formData.get("nombre") ?? "").trim();
-  const tipoRaw = String(formData.get("tipo") ?? "").trim();
+function mapFieldErrors(error: z.ZodError) {
+  const flattened = error.flatten().fieldErrors;
+  const result: Record<string, string> = {};
 
-  const errors: Record<string, string> = {};
+  Object.keys(flattened).forEach((field) => {
+    const message = flattened[field]?.[0];
+    if (message) {
+      result[field] = message;
+    }
+  });
 
-  if (!nombre) {
-    errors.nombre = "El nombre es requerido";
-  }
-
-  if (!TIPOS.has(tipoRaw as TipoClienteLegal)) {
-    errors.tipo = "Selecciona un tipo válido";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  return {
-    data: {
-      nombre,
-      tipo: tipoRaw as TipoClienteLegal,
-      cedula: readOptionalString(formData, "cedula"),
-      rnc: readOptionalString(formData, "rnc"),
-      telefono: readOptionalString(formData, "telefono"),
-      email: readOptionalString(formData, "email"),
-      direccion: readOptionalString(formData, "direccion"),
-      notas: readOptionalString(formData, "notas"),
-      propietarioId: readOptionalString(formData, "propietarioId"),
-      inquilinoId: readOptionalString(formData, "inquilinoId"),
-    },
-  };
+  return result;
 }
 
 async function validateUniqueFields(
@@ -169,9 +156,9 @@ export async function crearCliente(
     return { error: "No tienes permisos para crear clientes." };
   }
 
-  const parsed = parseAndValidate(formData);
-  if (!parsed.data) {
-    return { fieldErrors: parsed.errors };
+  const parsed = clienteCreateSchema.safeParse(readPayload(formData));
+  if (!parsed.success) {
+    return { fieldErrors: mapFieldErrors(parsed.error) };
   }
 
   const fieldErrors = await validateUniqueFields(parsed.data);
@@ -218,9 +205,12 @@ export async function actualizarCliente(
     return { error: "No tienes permisos para editar este cliente." };
   }
 
-  const parsed = parseAndValidate(formData);
-  if (!parsed.data) {
-    return { fieldErrors: parsed.errors };
+  const parsed = clienteUpdateSchema.safeParse({
+    id: clienteId,
+    ...readPayload(formData),
+  });
+  if (!parsed.success) {
+    return { fieldErrors: mapFieldErrors(parsed.error) };
   }
 
   const fieldErrors = await validateUniqueFields(parsed.data, clienteId);

@@ -18,22 +18,66 @@ function normalizeOptionalEmail(value: unknown): string | null {
   return normalized ? normalized.toLowerCase() : null;
 }
 
-const requiredCedulaSchema = z.preprocess(trimRequired, z.string().min(7, "Ingresa una cédula válida"));
+// ─────────────────────────────────────────────
+// VALIDACIONES DE LONGITUD Y FORMATOS ESTRICTOS
+// ─────────────────────────────────────────────
+
+const requiredNombreSchema = z.preprocess(
+  trimRequired,
+  z.string()
+    .min(1, "El nombre es requerido")
+    .max(100, "El nombre no puede exceder los 100 caracteres")
+);
+
+const requiredCedulaSchema = z.preprocess(
+  trimRequired,
+  z.string()
+    .regex(/^\d{3}-?\d{7}-?\d{1}$/, "Ingresa una cédula válida de 11 dígitos (ej: 001-1234567-8)")
+);
+
+const optionalTelefonoSchema = z.preprocess(
+  normalizeOptional,
+  z.union([
+    z.string()
+      .regex(/^\+?[0-9\s\-()]{7,20}$/, "Ingresa un número de teléfono válido (mínimo 7 dígitos)")
+      .max(20, "El teléfono no puede exceder los 20 caracteres"),
+    z.null()
+  ])
+);
 
 const optionalEmailSchema = z.preprocess(
   normalizeOptionalEmail,
-  z.union([z.email("Ingresa un email válido"), z.null()])
+  z.union([
+    z.string()
+      .email("Ingresa un email válido")
+      .max(100, "El email no puede exceder los 100 caracteres"),
+    z.null()
+  ])
 );
 
-const optionalTextSchema = z.preprocess(normalizeOptional, z.union([z.string(), z.null()]));
+const optionalDireccionSchema = z.preprocess(
+  normalizeOptional,
+  z.union([
+    z.string().max(255, "La dirección no puede exceder los 255 caracteres"),
+    z.null()
+  ])
+);
+
+const optionalNotasSchema = z.preprocess(
+  normalizeOptional,
+  z.union([
+    z.string().max(1000, "Las notas no pueden exceder los 1000 caracteres"),
+    z.null()
+  ])
+);
 
 const propietarioBaseSchema = z.object({
-  nombre: z.preprocess(trimRequired, z.string().min(1, "El nombre es requerido")),
+  nombre: requiredNombreSchema,
   cedula: requiredCedulaSchema,
   email: optionalEmailSchema,
-  telefono: optionalTextSchema,
-  direccion: optionalTextSchema,
-  notas: optionalTextSchema,
+  telefono: optionalTelefonoSchema,
+  direccion: optionalDireccionSchema,
+  notas: optionalNotasSchema,
 });
 
 export const propietarioCreateSchema = propietarioBaseSchema;

@@ -5,6 +5,8 @@ import { auth } from "@/lib/auth";
 import { canEditCliente } from "@/lib/clientes/permissions";
 import { getClienteById, getClienteFormCatalogs } from "@/lib/clientes/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function EditarClientePage({
   params,
 }: {
