@@ -85,17 +85,19 @@ export async function createPropietario(
     return { fieldErrors: { email: "El email ya está registrado." } };
   }
 
+  let createdId: string;
   try {
     const created = await prisma.propietario.create({
       data: parsed.data as unknown as Prisma.PropietarioCreateInput,
       select: { id: true },
     });
-
+    createdId = created.id;
     revalidatePath("/propietarios");
-    redirect(`/propietarios/${created.id}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/propietarios/${createdId}`);
 }
 
 export async function updatePropietario(
@@ -149,10 +151,11 @@ export async function updatePropietario(
 
     revalidatePath("/propietarios");
     revalidatePath(`/propietarios/${propietarioId}`);
-    redirect(`/propietarios/${propietarioId}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/propietarios/${propietarioId}`);
 }
 
 export async function deletePropietario(
@@ -176,7 +179,6 @@ export async function deletePropietario(
   try {
     await prisma.propietario.delete({ where: { id: propietarioId } });
     revalidatePath("/propietarios");
-    redirect("/propietarios");
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2003") {
@@ -190,4 +192,6 @@ export async function deletePropietario(
 
     return { error: "No se pudo eliminar el propietario." };
   }
+
+  redirect("/propietarios");
 }
