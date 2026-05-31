@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getDashboardChartsData } from "@/lib/dashboard/queries";
@@ -8,17 +7,9 @@ import {
   Scale,
   Calendar,
 } from "lucide-react";
+import { GraficoFinanciero } from "@/components/dashboard/grafico-financiero";
+import { GraficoDistribucion } from "@/components/dashboard/grafico-distribucion";
 
-// Cargar gráficos de forma dinámica con SSR deshabilitado para evitar parpadeos de hidratación
-const GraficoFinanciero = dynamic(
-  () => import("@/components/dashboard/grafico-financiero").then((m) => m.GraficoFinanciero),
-  { ssr: false }
-);
-
-const GraficoDistribucion = dynamic(
-  () => import("@/components/dashboard/grafico-distribucion").then((m) => m.GraficoDistribucion),
-  { ssr: false }
-);
 
 function formatFecha(date: Date): string {
   return new Intl.DateTimeFormat("es-DO", {
