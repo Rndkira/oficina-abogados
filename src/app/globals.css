@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Configurar Tailwind v4 para usar la estrategia de clase (.dark) en lugar de la preferencia del sistema */
+@variant dark (.dark &);
+
 :root {
   --background: #ffffff;
   --foreground: #09090b; /* Zinc 950 */
