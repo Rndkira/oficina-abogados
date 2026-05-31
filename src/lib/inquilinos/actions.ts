@@ -78,17 +78,19 @@ export async function createInquilino(
     return { fieldErrors: { cedula: "La cédula ya está registrada." } };
   }
 
+  let createdId: string;
   try {
     const created = await prisma.inquilino.create({
       data: parsed.data as unknown as Prisma.InquilinoCreateInput,
       select: { id: true },
     });
-
+    createdId = created.id;
     revalidatePath("/inquilinos");
-    redirect(`/inquilinos/${created.id}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/inquilinos/${createdId}`);
 }
 
 export async function updateInquilino(
@@ -139,10 +141,11 @@ export async function updateInquilino(
 
     revalidatePath("/inquilinos");
     revalidatePath(`/inquilinos/${inquilinoId}`);
-    redirect(`/inquilinos/${inquilinoId}`);
   } catch (error) {
     return mapPrismaCreateOrUpdateError(error);
   }
+
+  redirect(`/inquilinos/${inquilinoId}`);
 }
 
 export async function deleteInquilino(
@@ -166,7 +169,6 @@ export async function deleteInquilino(
   try {
     await prisma.inquilino.delete({ where: { id: inquilinoId } });
     revalidatePath("/inquilinos");
-    redirect("/inquilinos");
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2003") {
@@ -180,4 +182,6 @@ export async function deleteInquilino(
 
     return { error: "No se pudo eliminar el inquilino." };
   }
+
+  redirect("/inquilinos");
 }
