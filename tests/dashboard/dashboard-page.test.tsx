@@ -7,16 +7,22 @@ const {
   pagoAggregateMock,
   casoCountMock,
   audienciaFindManyMock,
+  getDashboardChartsDataMock,
 } = vi.hoisted(() => ({
   authMock: vi.fn(),
   contratoCountMock: vi.fn(),
   pagoAggregateMock: vi.fn(),
   casoCountMock: vi.fn(),
   audienciaFindManyMock: vi.fn(),
+  getDashboardChartsDataMock: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({
   auth: authMock,
+}));
+
+vi.mock("@/lib/dashboard/queries", () => ({
+  getDashboardChartsData: getDashboardChartsDataMock,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -77,6 +83,11 @@ describe("Dashboard rendering/data boundaries", () => {
         caso: { titulo: "Caso Pérez", tipo: "CIVIL" },
       },
     ]);
+    getDashboardChartsDataMock.mockResolvedValueOnce({
+      financiero: [],
+      propiedades: [],
+      casos: [],
+    });
 
     const ui = await DashboardPage();
     render(ui);
@@ -95,7 +106,7 @@ describe("Dashboard rendering/data boundaries", () => {
       minute: "2-digit",
     }).format(fechaAudiencia);
 
-    expect(screen.getByText("Vista global del sistema")).toBeInTheDocument();
+    expect(screen.getByText("Vista ejecutiva y analítica global")).toBeInTheDocument();
     assertMetricValue("Contratos Activos", "4");
     assertMetricValue("Pagos Pendientes", "2");
     assertMetricValue("Casos Abiertos", "3");
@@ -103,7 +114,8 @@ describe("Dashboard rendering/data boundaries", () => {
     expect(screen.getByText(montoEsperado)).toBeInTheDocument();
 
     expect(screen.getByText("Caso Pérez")).toBeInTheDocument();
-    expect(screen.getByText("Audiencia preliminar · Tribunal DN")).toBeInTheDocument();
+    expect(screen.getByText("Audiencia preliminar")).toBeInTheDocument();
+    expect(screen.getByText("Tribunal DN")).toBeInTheDocument();
     expect(screen.getByText("PROGRAMADA")).toBeInTheDocument();
     expect(screen.getByText(fechaEsperada)).toBeInTheDocument();
 
@@ -145,18 +157,23 @@ describe("Dashboard rendering/data boundaries", () => {
     });
     casoCountMock.mockResolvedValueOnce(0);
     audienciaFindManyMock.mockResolvedValueOnce([]);
+    getDashboardChartsDataMock.mockResolvedValueOnce({
+      financiero: [],
+      propiedades: [],
+      casos: [],
+    });
 
     const ui = await DashboardPage();
     render(ui);
 
-    expect(screen.getByText("Tus casos y propiedades")).toBeInTheDocument();
+    expect(screen.getByText("Resumen analítico de tus asignaciones")).toBeInTheDocument();
     assertMetricValue("Contratos Activos", "0");
     assertMetricValue("Pagos Pendientes", "0");
     assertMetricValue("Casos Abiertos", "0");
     assertMetricValue("Audiencias Próximas", "0");
     expect(screen.getByText("Sin monto pendiente")).toBeInTheDocument();
     expect(
-      screen.getByText("No hay audiencias programadas en los próximos 7 días")
+      screen.getByText("No hay audiencias programadas")
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
@@ -188,7 +205,7 @@ describe("Dashboard rendering/data boundaries", () => {
     );
   });
 
-  it("inicia las 4 consultas del dashboard en paralelo", async () => {
+  it("inicia las 5 consultas del dashboard en paralelo", async () => {
     authMock.mockResolvedValueOnce({
       user: { id: "admin-1", rol: "ADMIN" },
     });
@@ -206,11 +223,13 @@ describe("Dashboard rendering/data boundaries", () => {
         caso: { titulo: string; tipo: string };
       }>
     >();
+    const graficos = createDeferred<any>();
 
     contratoCountMock.mockReturnValueOnce(contratos.promise);
     pagoAggregateMock.mockReturnValueOnce(pagos.promise);
     casoCountMock.mockReturnValueOnce(casos.promise);
     audienciaFindManyMock.mockReturnValueOnce(audiencias.promise);
+    getDashboardChartsDataMock.mockReturnValueOnce(graficos.promise);
 
     const pagePromise = DashboardPage();
     await Promise.resolve();
@@ -219,11 +238,13 @@ describe("Dashboard rendering/data boundaries", () => {
     expect(pagoAggregateMock).toHaveBeenCalledTimes(1);
     expect(casoCountMock).toHaveBeenCalledTimes(1);
     expect(audienciaFindManyMock).toHaveBeenCalledTimes(1);
+    expect(getDashboardChartsDataMock).toHaveBeenCalledTimes(1);
 
     contratos.resolve(1);
     pagos.resolve({ _count: 1, _sum: { montoBruto: 5000 } });
     casos.resolve(1);
     audiencias.resolve([]);
+    graficos.resolve({ financiero: [], propiedades: [], casos: [] });
 
     const ui = await pagePromise;
     render(ui);

@@ -15,11 +15,11 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-white dark:bg-zinc-900 transition-colors">
       <Sidebar rol={session.user.rol} />
       <div className="flex flex-col flex-1 overflow-hidden">
         <Header nombre={session.user.nombre} rol={session.user.rol} />
-        <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
+        <main className="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-zinc-950 transition-colors">
           {children}
         </main>
       </div>

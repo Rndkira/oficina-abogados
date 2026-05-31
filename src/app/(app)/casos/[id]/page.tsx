@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
+import { FileText } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { canReadCasos, canUpdateCaso } from "@/lib/casos/permissions";
@@ -54,7 +55,16 @@ export default async function CasoDetallePage({
             Editar
           </Link>
         ) : null}
+
+        <Link
+          href={`/casos/${id}/reporte`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition"
+        >
+          <FileText className="w-4 h-4 text-gray-500 dark:text-zinc-400" />
+          Reporte de Caso (PDF)
+        </Link>
       </div>
+
 
       <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
         <h1 className="text-2xl font-bold text-gray-900">Caso {caso.numero}</h1>

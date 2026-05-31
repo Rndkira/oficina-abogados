@@ -9,6 +9,18 @@ vi.mock("next-auth/react", () => ({
   signOut: signOutMock,
 }));
 
+vi.mock("@/components/shared/theme-provider", () => ({
+  useTheme: () => ({
+    theme: "light",
+    setTheme: vi.fn(),
+  }),
+  ThemeProvider: ({ children }: any) => children,
+}));
+
+vi.mock("@/app/(app)/dashboard/notificaciones-actions", () => ({
+  getAlertasAction: vi.fn().mockResolvedValue({ success: true, data: [] }),
+}));
+
 import { Header } from "@/components/header";
 
 describe("Header boundaries", () => {
@@ -29,7 +41,7 @@ describe("Header boundaries", () => {
 
     render(<Header nombre="María Pérez" rol="ADMIN" />);
 
-    fireEvent.click(screen.getByRole("button"));
+    fireEvent.click(screen.getByText("María Pérez").closest("button")!);
     const logoutButton = screen.getByRole("button", { name: "Cerrar sesión" });
 
     expect(logoutButton).toBeInTheDocument();

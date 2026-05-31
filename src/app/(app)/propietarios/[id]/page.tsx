@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
+import { FileText } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import {
@@ -53,6 +54,15 @@ export default async function PropietarioDetallePage({
             Editar
           </Link>
         ) : null}
+
+        <Link
+          href={`/propietarios/${id}/reporte`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-zinc-700 px-3 py-2 text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition"
+        >
+          <FileText className="w-4 h-4 text-gray-500 dark:text-zinc-400" />
+          Estado de Cuenta (PDF)
+        </Link>
+
 
         {puedeEliminar ? (
           <p className="text-xs text-gray-500">La eliminación se realiza desde acciones de servidor.</p>
