@@ -100,13 +100,14 @@ export function GraficoFinanciero({ datos }: Props) {
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
                 padding: "10px 14px",
               }}
-              formatter={(value: any, name: string) => {
+              formatter={(value, name) => {
                 const labelMap: Record<string, string> = {
                   ingresosBrutos: "Ingreso Bruto",
                   comisiones: "Comisión Oficina (Neto)",
                   pendientes: "Pendiente de Cobro",
                 };
-                return [formatMonto(Number(value)), labelMap[name] || name];
+                const key = String(name ?? "");
+                return [formatMonto(Number(value)), labelMap[key] || key];
               }}
               labelStyle={{ fontWeight: 600, color: "var(--tooltip-label)", marginBottom: "4px" }}
             />
