@@ -49,7 +49,7 @@ function readPayload(formData: FormData) {
 }
 
 function mapFieldErrors(error: z.ZodError) {
-  const flattened = error.flatten().fieldErrors;
+  const flattened: Record<string, string[] | undefined> = error.flatten().fieldErrors;
   const result: Record<string, string> = {};
 
   Object.keys(flattened).forEach((field) => {

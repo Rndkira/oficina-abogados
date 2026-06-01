@@ -1,4 +1,4 @@
-import { EstadoContrato, EstadoPago, EstadoPropiedad, Rol } from "@prisma/client";
+import { EstadoCaso, EstadoContrato, EstadoPago, EstadoPropiedad, Rol } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import type { ReportesOverview, TopInquilino, TopPropietario } from "@/lib/reportes/types";
@@ -10,7 +10,7 @@ type SessionUser = {
 
 const ADMIN_ROLES = new Set<Rol>(["ADMIN", "SUPER_ADMIN"]);
 const CONTRATO_ACTIVO_ESTADOS: EstadoContrato[] = ["ACTIVO"];
-const CASO_ABIERTO_ESTADOS = ["ABIERTO", "EN_PROCESO"] as const;
+const CASO_ABIERTO_ESTADOS: EstadoCaso[] = ["ABIERTO", "EN_PROCESO"];
 
 function isAdminRole(rol: Rol): boolean {
   return ADMIN_ROLES.has(rol);

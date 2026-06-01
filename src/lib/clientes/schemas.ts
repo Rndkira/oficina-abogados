@@ -89,7 +89,7 @@ const optionalRelationSchema = z.preprocess(normalizeOptional, z.union([z.string
 const clienteBaseSchema = z.object({
   nombre: requiredNombreSchema,
   tipo: z.enum([TipoClienteLegal.PERSONA_FISICA, TipoClienteLegal.PERSONA_JURIDICA], {
-    errorMap: () => ({ message: "Selecciona un tipo válido" }),
+    error: "Selecciona un tipo válido",
   }),
   cedula: optionalCedulaSchema,
   rnc: optionalRncSchema,
@@ -108,4 +108,5 @@ export const clienteUpdateSchema = clienteBaseSchema.extend({
 });
 
 export type ClienteCreateInput = z.infer<typeof clienteCreateSchema>;
+export type ClienteCreateFormInput = z.input<typeof clienteCreateSchema>;
 export type ClienteUpdateInput = z.infer<typeof clienteUpdateSchema>;

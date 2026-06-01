@@ -5,7 +5,11 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ActionResult } from "@/app/(app)/clientes/actions";
-import { clienteCreateSchema, type ClienteCreateInput } from "@/lib/clientes/schemas";
+import {
+  clienteCreateSchema,
+  type ClienteCreateFormInput,
+  type ClienteCreateInput,
+} from "@/lib/clientes/schemas";
 
 type CatalogItem = {
   id: string;
@@ -58,7 +62,7 @@ export function ClienteForm({
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ClienteCreateInput>({
+  } = useForm<ClienteCreateFormInput, unknown, ClienteCreateInput>({
     resolver: zodResolver(clienteCreateSchema),
     defaultValues: {
       nombre: defaults?.nombre ?? "",
@@ -92,7 +96,7 @@ export function ClienteForm({
         }
         if (result.fieldErrors) {
           Object.entries(result.fieldErrors).forEach(([field, msg]) => {
-            setError(field as keyof ClienteCreateInput, {
+            setError(field as keyof ClienteCreateFormInput, {
               type: "server",
               message: msg,
             });
